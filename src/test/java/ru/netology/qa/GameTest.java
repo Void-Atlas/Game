@@ -21,6 +21,23 @@ public class GameTest {
     public void shouldRegisterPlayer() {
         game.register(p1);
         assertEquals(1, game.getAllPlayers().size());
+        assertTrue(game.getAllPlayers().containsKey("Alice"));
+        assertEquals(p1, game.getAllPlayers().get("Alice"));
+    }
+
+    @Test
+    public void shouldNotRegisterDuplicateByIdButDifferentName() {
+        game.register(p1);
+        Player another = new Player(1, "AliceTheSecond", 50);
+        game.register(another); // теперь разрешено — разные имена!
+        assertEquals(2, game.getAllPlayers().size());
+    }
+
+    @Test
+    public void shouldThrowIfSameNameDifferentId() {
+        game.register(p1);
+        Player imposter = new Player(999, "Alice", 100);
+        assertThrows(IllegalArgumentException.class, () -> game.register(imposter));
     }
 
     @Test
@@ -64,13 +81,6 @@ public class GameTest {
     public void shouldThrowWhenBothNotRegistered() {
         assertThrows(NotRegisteredException.class,
                 () -> game.round("X", "Y"));
-    }
-
-    @Test
-    public void shouldNotRegisterDuplicateById() {
-        game.register(p1);
-        game.register(new Player(1, "Clone", 999));
-        assertEquals(1, game.getAllPlayers().size());
     }
 
     @Test

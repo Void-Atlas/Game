@@ -1,22 +1,32 @@
 package ru.netology.qa;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Game {
-    private final List<Player> players = new ArrayList<>();
+
+    private final Map<String, Player> players = new HashMap<>();
 
     public void register(Player player) {
         if (player == null) {
             throw new IllegalArgumentException("Player cannot be null");
         }
+        if (player.getName() == null) {
+            throw new IllegalArgumentException("Player name cannot be null");
+        }
 
-        for (Player p : players) {
-            if (p.getId() == player.getId()) {
+        Player existing = players.get(player.getName());
+        if (existing != null) {
+            if (existing.getId() == player.getId()) {
                 return;
+            } else {
+                throw new IllegalArgumentException(
+                        "Player with name '" + player.getName() + "' already exists with different id"
+                );
             }
         }
-        players.add(player);
+
+        players.put(player.getName(), player);
     }
 
     public int round(String playerName1, String playerName2) {
@@ -43,15 +53,10 @@ public class Game {
         if (name == null) {
             return null;
         }
-        for (Player player : players) {
-            if (name.equals(player.getName())) {
-                return player;
-            }
-        }
-        return null;
+        return players.get(name);
     }
 
-    public List<Player> getAllPlayers() {
-        return new ArrayList<>(players);
+    public Map<String, Player> getAllPlayers() {
+        return new HashMap<>(players);
     }
 }
